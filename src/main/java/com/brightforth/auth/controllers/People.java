@@ -42,7 +42,6 @@ public class People {
         if (req.viewerId() != null) leave.add(req.viewerId());
         Criteria base = new Criteria().andOperator(
                 Criteria.where("status").in(null, "ACTIVE"),
-                Criteria.where("role").in("USER", "SPONSOR"),
                 new Criteria().orOperator(Criteria.where("activationRequired").ne(true), Criteria.where("emailVerified").is(true)),
                 Criteria.where("email").not().regex("@deleted\\.invalid$"),
                 Criteria.where("id").nin(leave));
