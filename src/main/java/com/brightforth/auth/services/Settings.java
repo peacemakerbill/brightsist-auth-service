@@ -36,6 +36,7 @@ public class Settings {
         d.add(new Def("privacy.deletion-grace-days", "number", "Days before a requested account deletion happens", 14, List.of()));
         d.add(new Def("privacy.kyc-retention-years", "number", "Years to keep verified identity records after an account is deleted", 7, List.of()));
         d.add(new Def("activation.required", "boolean", "New people must activate their account by email before they can post, fundraise or withdraw", true, List.of()));
+        d.add(new Def("uploads.max-mb", "number", "Largest file people can post or send, in MB (1 to 200)", 60, List.of()));
         // settings:end
         return List.copyOf(d);
     }
@@ -81,6 +82,7 @@ public class Settings {
             case "choice" -> value instanceof String s && d.options().contains(s);
             default -> value instanceof String s && s.length() <= 500;
         };
+        if (ok && key.equals("uploads.max-mb")) ok = (Integer) value >= 1 && (Integer) value <= 200;
         if (!ok) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That is not a valid value for " + key);
         mongo.upsert(Query.query(Criteria.where("_id").is(key)), Update.update("value", value), "settings");
     }
