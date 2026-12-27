@@ -206,7 +206,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `JWT_PUBLIC_KEY` | yes |  | RSA public key that verifies tokens. Base64 DER. Same value in all six services |
 | `INTERNAL_API_KEY` | yes |  | Key for service-to-service calls. At least 32 characters. Same value in all six services |
 | `SERVER_PORT` | no | `9101` | HTTP port |
-| `ALLOWED_ORIGINS` | production | `http://localhost:*,http://127.0.0.1:*` | Origins allowed by CORS, comma separated. Social sign-in may also return to any origin listed here, which is how the consoles on ports 9101 to 9210 can use it |
+| `ALLOWED_ORIGINS` | production | `http://localhost:*,http://127.0.0.1:*` | Origins allowed by CORS, comma separated. Social sign-in may also return to any origin listed here, which is how the consoles on ports 9101 to 9207 can use it |
 | `CONSOLE_ENABLED` | no | `true` | Serves the test console at `/console`. **Set to `false` in production** |
 | `SOCIAL_SERVICE_URL` | production | `http://localhost:9102` | Base URL of the social service, for followers and following |
 | `JWT_PRIVATE_KEY` | yes |  | RSA private key that signs tokens. Base64 DER, PKCS#8 |
