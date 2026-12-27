@@ -1,10 +1,10 @@
-<img src="docs/assets/banner.svg" width="100%" alt="Brightforth Auth Service">
+<img src="docs/assets/banner.svg" width="100%" alt="BrightSist Auth Service">
 
-# <img src="docs/assets/icons/target.svg" width="28" height="28" alt="">&nbsp;Brightforth Auth Service
+# <img src="docs/assets/icons/target.svg" width="28" height="28" alt="">&nbsp;BrightSist Auth Service
 
-[![CI](https://github.com/peacemakerbill/brightforth-auth-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightforth-auth-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9101](https://img.shields.io/badge/Port-9101-4B4B57?labelColor=101014)
+[![CI](https://github.com/peacemakerbill/brightsist-auth-service/actions/workflows/ci.yml/badge.svg)](https://github.com/peacemakerbill/brightsist-auth-service/actions/workflows/ci.yml) ![Java 21](https://img.shields.io/badge/Java-21-FF5A36?labelColor=101014) ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-1F7A4D?labelColor=101014) ![MongoDB database](https://img.shields.io/badge/MongoDB-database-1F7A4D?labelColor=101014) ![Port 9101](https://img.shields.io/badge/Port-9101-4B4B57?labelColor=101014)
 
-This service owns user accounts. It registers people, signs them in, issues the tokens that every other Brightforth service trusts, and runs identity verification (KYC) and staff administration.
+This service owns user accounts. It registers people, signs them in, issues the tokens that every other BrightSist service trusts, and runs identity verification (KYC) and staff administration.
 
 It is the only service that holds the JWT private key. The other five verify tokens with the public key and check `/internal/revocations` so that a session ended here is ended everywhere.
 
@@ -55,7 +55,7 @@ The second step is chosen by the person, except for staff: every role other than
 
 **Authenticator apps.** The server decides who is offered one, never the app. An account sees the option only when it already uses an authenticator app, or when the setting *Let accounts without one set up an authenticator app* is on (off by default). With it off, `POST /api/v1/auth/security/2fa/setup` answers 403. `GET /api/v1/auth/me` returns `authenticatorAvailable` for the app to read.
 
-**Buttons in emails.** Each email ends in a button to `GET /api/v1/auth/open`, which tries the app first (`brightforth://`, or an Android intent) and moves to `APP_WEB_URL` only when no app took over. Security alerts for a new sign-in, a changed password, email or username, and a changed second step use `?for=secure`: the button reads Secure my account and the page lists what to do once the app is open. The sign-in alert shows the device, address and time.
+**Buttons in emails.** Each email ends in a button to `GET /api/v1/auth/open`, which tries the app first (`brightsist://`, or an Android intent) and moves to `APP_WEB_URL` only when no app took over. Security alerts for a new sign-in, a changed password, email or username, and a changed second step use `?for=secure`: the button reads Secure my account and the page lists what to do once the app is open. The sign-in alert shows the device, address and time.
 
 **Sign-in limits.** Failed attempts are counted, and a person who goes over a limit has to wait.
 
@@ -128,7 +128,7 @@ Passwords are stored as bcrypt hashes with cost 12 and never leave this service.
 
 ## <img src="docs/assets/icons/rocket.svg" width="22" height="22" alt="">&nbsp;Getting started
 
-To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightforth). The steps below run this service by itself.
+To run the whole platform at once, start with the [root repository](https://github.com/peacemakerbill/brightsist). The steps below run this service by itself.
 
 ### 1. Install the requirements
 
@@ -140,12 +140,12 @@ Maven is not needed. The wrapper (`./mvnw`) downloads it.
 
 ### 2. Start MongoDB
 
-Brightforth needs MongoDB running as a replica set (a single node is fine). If you do not have one, Docker is the quickest way:
+BrightSist needs MongoDB running as a replica set (a single node is fine). If you do not have one, Docker is the quickest way:
 
 ```bash
-docker run -d --name brightforth-mongo -p 27017:27017 -v brightforth-mongo:/data/db mongo:8 --replSet rs0
+docker run -d --name brightsist-mongo -p 27017:27017 -v brightsist-mongo:/data/db mongo:8 --replSet rs0
 sleep 5
-docker exec brightforth-mongo mongosh --quiet --eval 'rs.initiate()'
+docker exec brightsist-mongo mongosh --quiet --eval 'rs.initiate()'
 ```
 
 If you already run `mongod` yourself, add `replication: { replSetName: rs0 }` to `/etc/mongod.conf`, restart it and run `mongosh --eval 'rs.initiate()'` once.
@@ -153,8 +153,8 @@ If you already run `mongod` yourself, add `replication: { replSetName: rs0 }` to
 ### 3. Create the keys
 
 ```bash
-git clone https://github.com/peacemakerbill/brightforth-auth-service.git
-cd brightforth-auth-service
+git clone https://github.com/peacemakerbill/brightsist-auth-service.git
+cd brightsist-auth-service
 cp .env.example .env
 ```
 
@@ -175,7 +175,7 @@ Paste the output into `.env`. Keep `jwt.pem` somewhere safe and out of git.
 In `.env`, set all three values as above. `MONGODB_URI` already points at the MongoDB from step 2:
 
 ```
-MONGODB_URI=mongodb://localhost:27017/brightforth_auth?replicaSet=rs0&directConnection=true
+MONGODB_URI=mongodb://localhost:27017/brightsist_auth?replicaSet=rs0&directConnection=true
 ```
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first start if you want an admin account created for you.
@@ -202,7 +202,7 @@ Settings are read from environment variables, or from `.env` in the project root
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `MONGODB_URI` | yes | `mongodb://localhost:27017/brightforth_auth?replicaSet=rs0&directConnection=true` | MongoDB connection string. Must be a replica set |
+| `MONGODB_URI` | yes | `mongodb://localhost:27017/brightsist_auth?replicaSet=rs0&directConnection=true` | MongoDB connection string. Must be a replica set |
 | `JWT_PUBLIC_KEY` | yes |  | RSA public key that verifies tokens. Base64 DER. Same value in all six services |
 | `INTERNAL_API_KEY` | yes |  | Key for service-to-service calls. At least 32 characters. Same value in all six services |
 | `SERVER_PORT` | no | `9101` | HTTP port |
@@ -219,7 +219,7 @@ Settings are read from environment variables, or from `.env` in the project root
 | `MAIL_PORT` | no | `587` | SMTP port |
 | `MAIL_USERNAME` | production |  | SMTP user |
 | `MAIL_PASSWORD` | production |  | SMTP password |
-| `MAIL_FROM` | no | `no-reply@brightforth.local` | Sender address |
+| `MAIL_FROM` | no | `no-reply@brightsist.local` | Sender address |
 | `MAIL_LOG_CODES` | no | `false` | Prints codes to the log when mail or SMS is not configured. For local development only; `.env.example` turns it on |
 | `SMS_API_KEY` | no |  | Africa's Talking API key |
 | `SMS_USERNAME` | no | `sandbox` | Africa's Talking username |
@@ -253,14 +253,14 @@ Put the client ID and secret in `.env` (`SOCIAL_GOOGLE_CLIENT_ID`, `SOCIAL_GOOGL
 
 ### File storage
 
-Files are kept in a folder you choose, and the same settings work in every Brightforth service. Each service adds its own folder name, so with the defaults this service writes to `~/MyProjects/file-storage/BrightForth/auth`. To use a NAS, mount the share on the machine first, then set `STORAGE_MODE=NETWORK` and the mount path. The service never mounts anything itself, and with `STORAGE_NETWORK_REQUIRE_MOUNT=true` it refuses to write when the share is not mounted, so a dropped share cannot quietly fill the local disk.
+Files are kept in a folder you choose, and the same settings work in every BrightSist service. Each service adds its own folder name, so with the defaults this service writes to `~/MyProjects/file-storage/BrightSist/auth`. To use a NAS, mount the share on the machine first, then set `STORAGE_MODE=NETWORK` and the mount path. The service never mounts anything itself, and with `STORAGE_NETWORK_REQUIRE_MOUNT=true` it refuses to write when the share is not mounted, so a dropped share cannot quietly fill the local disk.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `STORAGE_MODE` | no | `LOCAL` | `LOCAL` for a folder on this machine, `NETWORK` for a mounted share |
-| `STORAGE_ROOT` | no | `~/MyProjects/file-storage/BrightForth` | The shared folder in `LOCAL` mode |
+| `STORAGE_ROOT` | no | `~/MyProjects/file-storage/BrightSist` | The shared folder in `LOCAL` mode |
 | `STORAGE_NETWORK_MOUNT_PATH` | in `NETWORK` mode |  | Where the share is mounted, for example `/mnt/nas` |
-| `STORAGE_NETWORK_DIRECTORY` | no | `BrightForth` | The folder inside the share |
+| `STORAGE_NETWORK_DIRECTORY` | no | `BrightSist` | The folder inside the share |
 | `STORAGE_NETWORK_REQUIRE_MOUNT` | no | `true` | Refuse to write unless the mount path really is a network share |
 | `STORAGE_NETWORK_PROTOCOL` | no | `SMB` | Only used in the message shown when the share is missing |
 | `STORAGE_ALLOWED_ROOTS` | no | the two folders above | Folders an administrator may choose in the console, separated by commas |
@@ -272,7 +272,7 @@ Identity documents uploaded for KYC are kept here too, in a `kyc` folder, and ar
 
 ## <img src="docs/assets/icons/route.svg" width="22" height="22" alt="">&nbsp;API
 
-All `/api/v1` endpoints expect `Authorization: Bearer <access token>` unless they are part of signing in. `/internal` endpoints are for other Brightforth services and must not be exposed to the internet.
+All `/api/v1` endpoints expect `Authorization: Bearer <access token>` unless they are part of signing in. `/internal` endpoints are for other BrightSist services and must not be exposed to the internet.
 
 The endpoints you will use most:
 
@@ -306,7 +306,7 @@ The console is a small web page that talks to the service the way the app does. 
 
 ### Postman
 
-[`postman/Brightforth-Auth.postman_collection.json`](postman/Brightforth-Auth.postman_collection.json) holds a request for every route of the service, in folders that follow the paths. Import it, then:
+[`postman/BrightSist-Auth.postman_collection.json`](postman/BrightSist-Auth.postman_collection.json) holds a request for every route of the service, in folders that follow the paths. Import it, then:
 
 1. Open the collection variables. Set `email` and `password` to an account that exists. `baseUrl` is `http://localhost:9101` and `authUrl` is `http://localhost:9101`.
 2. Run **Login (run this first)**. Its test script stores `token` and `userId` for the other requests.
@@ -317,7 +317,7 @@ Path values such as `{{postId}}` are collection variables too: fill them in from
 ## <img src="docs/assets/icons/folder.svg" width="22" height="22" alt="">&nbsp;Project layout
 
 ```text
-src/main/java/com/brightforth/auth/
+src/main/java/com/brightsist/auth/
 ├── controllers/     HTTP endpoints
 ├── services/        business logic
 ├── models/          MongoDB documents, with enums in models/enums/
@@ -347,7 +347,7 @@ This is the same command CI runs on every push and pull request.
 The integration tests start the real service against MongoDB and are skipped unless you give them a throwaway database:
 
 ```bash
-BRIGHTFORTH_TEST_MONGODB_URI="mongodb://localhost:27017/brightforth_test" ./mvnw verify
+BRIGHTSIST_TEST_MONGODB_URI="mongodb://localhost:27017/brightsist_test" ./mvnw verify
 ```
 
 CI starts a MongoDB replica set and sets this variable, so these tests run on every push.
@@ -357,13 +357,13 @@ CI starts a MongoDB replica set and sets this variable, so these tests run on ev
 ### Docker
 
 ```bash
-docker build -t brightforth-auth-service .
+docker build -t brightsist-auth-service .
 cp deploy/env/production.env.example production.env   # fill this in, do not commit it
-docker run -d --name brightforth-auth-service --restart unless-stopped \
-  --env-file production.env -p 127.0.0.1:9101:9101 brightforth-auth-service
+docker run -d --name brightsist-auth-service --restart unless-stopped \
+  --env-file production.env -p 127.0.0.1:9101:9101 brightsist-auth-service
 ```
 
-The port is bound to `127.0.0.1` on purpose. Put a reverse proxy with TLS in front of it. The [root repository](https://github.com/peacemakerbill/brightforth#deploying-to-a-server) has a complete walkthrough for running all services on one server.
+The port is bound to `127.0.0.1` on purpose. Put a reverse proxy with TLS in front of it. The [root repository](https://github.com/peacemakerbill/brightsist#deploying-to-a-server) has a complete walkthrough for running all services on one server.
 
 ### Hosting platforms
 
@@ -400,14 +400,14 @@ Starting configurations are included. They have not all been exercised against t
 
 | Repository | Contents |
 |---|---|
-| [brightforth](https://github.com/peacemakerbill/brightforth) | Start here: architecture, local setup, production deployment |
-| **brightforth-auth-service** (this repository) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
-| [brightforth-social-service](https://github.com/peacemakerbill/brightforth-social-service) | Profiles, feed, follows, reviews, reports |
-| [brightforth-messenger-service](https://github.com/peacemakerbill/brightforth-messenger-service) | Chats, groups, statuses, files, voice and video calls |
-| [brightforth-funding-service](https://github.com/peacemakerbill/brightforth-funding-service) | Campaigns, contributions, milestone releases, refunds |
-| [brightforth-wallet-service](https://github.com/peacemakerbill/brightforth-wallet-service) | Double-entry ledger, M-Pesa deposits, withdrawals |
-| [brightforth-ai-service](https://github.com/peacemakerbill/brightforth-ai-service) | Campaign coach, translation, scam screening |
-| [brightforth-flutter-frontend](https://github.com/peacemakerbill/brightforth-flutter-frontend) | The app, for web, Android, iOS and desktop |
+| [brightsist](https://github.com/peacemakerbill/brightsist) | Start here: architecture, local setup, production deployment |
+| **brightsist-auth-service** (this repository) | Accounts, sign-in, 2FA, passkeys, KYC, roles |
+| [brightsist-social-service](https://github.com/peacemakerbill/brightsist-social-service) | Profiles, feed, follows, reviews, reports |
+| [brightsist-messenger-service](https://github.com/peacemakerbill/brightsist-messenger-service) | Chats, groups, statuses, files, voice and video calls |
+| [brightsist-funding-service](https://github.com/peacemakerbill/brightsist-funding-service) | Campaigns, contributions, milestone releases, refunds |
+| [brightsist-wallet-service](https://github.com/peacemakerbill/brightsist-wallet-service) | Double-entry ledger, M-Pesa deposits, withdrawals |
+| [brightsist-ai-service](https://github.com/peacemakerbill/brightsist-ai-service) | Campaign coach, translation, scam screening |
+| [brightsist-flutter-frontend](https://github.com/peacemakerbill/brightsist-flutter-frontend) | The app, for web, Android, iOS and desktop |
 
 ---
 

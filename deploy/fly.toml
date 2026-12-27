@@ -1,4 +1,4 @@
-app = "brightforth-auth-service"
+app = "brightsist-auth-service"
 primary_region = "jnb"
 
 [build]

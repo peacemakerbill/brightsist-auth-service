@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: brightforth-auth-service
+    name: brightsist-auth-service
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .

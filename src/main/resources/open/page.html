@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<title>Open Brightforth</title>
+<title>Open BrightSist</title>
 <link rel="icon" href="__ICON__">
 <style>
 :root{--ink:#14161b;--paper:#f1f2f4;--card:#ffffff;--line:#dfe2e7;--soft:#f5f6f8;--muted:#5d6472;--coral:#e9441f;--coral-dark:#cf3a18;--ok:#16895a}
@@ -42,40 +42,40 @@ p{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.6}
 </head>
 <body>
 <main class="card">
-  <div class="top"><img src="__MARK_DARK__" alt="Brightforth"></div>
+  <div class="top"><img src="__MARK_DARK__" alt="BrightSist"></div>
   <div class="body">
     <section id="app" hidden>
-      <p class="eyebrow">Brightforth</p>
-      <h1>Opening Brightforth</h1>
+      <p class="eyebrow">BrightSist</p>
+      <h1>Opening BrightSist</h1>
       <p>We are taking you to the app. If it is not on this device, the website opens instead.</p>
     </section>
     <section id="secure" hidden>
       <p class="eyebrow">Security alert</p>
       <h1>Secure your account</h1>
-      <p>We are opening Brightforth. Once you are in, do these three things.</p>
+      <p>We are opening BrightSist. Once you are in, do these three things.</p>
       <ol class="steps">
         <li>Open Profile, then Security.</li>
         <li>Change your password.</li>
         <li>Under My devices, sign out the devices you do not know.</li>
       </ol>
     </section>
-    <div id="status" class="status" role="status"><span class="dot"></span><span id="statusText">Looking for the Brightforth app</span></div>
-    <a id="openApp" class="btn primary" href="brightforth://login">
+    <div id="status" class="status" role="status"><span class="dot"></span><span id="statusText">Looking for the BrightSist app</span></div>
+    <a id="openApp" class="btn primary" href="brightsist://login">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
-      Open the Brightforth app
+      Open the BrightSist app
     </a>
     <a id="openWeb" class="btn ghost" href="__WEBROOT__">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.7 2.9 2.7 16.1 0 19M12 2.5c-2.7 2.9-2.7 16.1 0 19"/></svg>
       Continue in your browser
     </a>
-    <p class="foot">Brightforth staff will never ask you for your password or a code.</p>
+    <p class="foot">BrightSist staff will never ask you for your password or a code.</p>
   </div>
 </main>
 <script>
 (function () {
   var B = __BOOT__;
-  var APP = 'brightforth://login';
-  var PACKAGE = 'com.brightforth.brightforth_frontend';
+  var APP = 'brightsist://login';
+  var PACKAGE = 'com.brightsist.brightsist_frontend';
   var WEB = B.web.replace(/\/+$/, '') + '/';
   var ua = navigator.userAgent || '';
   var android = /Android/i.test(ua);
@@ -98,7 +98,7 @@ p{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.6}
   // The app comes first, on phones and on computers. The website is only for people without the app.
   function tryApp() {
     if (android) {
-      location.href = 'intent://login#Intent;scheme=brightforth;package=' + PACKAGE +
+      location.href = 'intent://login#Intent;scheme=brightsist;package=' + PACKAGE +
         ';S.browser_fallback_url=' + encodeURIComponent(WEB) + ';end';
     } else if (ios) {
       location.href = APP;
@@ -115,13 +115,13 @@ p{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.6}
   function launch() {
     clearTimeout(timer);
     left = false;
-    say('Opening the Brightforth app', false);
+    say('Opening the BrightSist app', false);
     tryApp();
     timer = setTimeout(function () {
       if (left) {
-        say('Brightforth is open. You can close this tab.', true);
+        say('BrightSist is open. You can close this tab.', true);
       } else {
-        say('The app is not on this device. Opening Brightforth in your browser', false);
+        say('The app is not on this device. Opening BrightSist in your browser', false);
         timer = setTimeout(toBrowser, 700);
       }
     }, 2600);
@@ -132,7 +132,7 @@ p{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.6}
     e.preventDefault();
     clearTimeout(timer);
     left = false;
-    say('Opening the Brightforth app', false);
+    say('Opening the BrightSist app', false);
     tryApp();
   });
   launch();

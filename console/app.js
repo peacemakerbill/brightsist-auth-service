@@ -28,7 +28,7 @@ const details = (u = {}) => [
   {name: 'postalCode', label: 'Postal code (optional)', value: u.postalCode}];
 const MUST = new Set(['firstName', 'lastName', 'dateOfBirth', 'phone', 'country', 'address1', 'city']);
 boot('auth', [
-  {title: 'Profile', sub: 'Who you are on Brightforth.', render: profilePage},
+  {title: 'Profile', sub: 'Who you are on BrightSist.', render: profilePage},
   {title: 'Verify identity', sub: 'Submit a document for admin review.', render: () =>
     form('KYC', [{name: 'idType', label: 'Document', options: ['NATIONAL_ID', 'PASSPORT', 'DRIVING_LICENCE']}, {name: 'idNumber', label: 'Document number'},
       {name: 'country', label: 'Country code', value: store.user.country || 'KE'}, {name: 'document', label: 'Document (JPG, PNG or PDF)', type: 'file'}, {name: 'selfie', label: 'Selfie', type: 'file'}],
@@ -65,7 +65,7 @@ boot('auth', [
     return [...rows.map(k => h('div', {class: 'card'}, h('h3', {}, k.name), h('div', {class: 'row'}, btn('Remove', async () => { await api('auth', 'DELETE', base + '/' + k.id); refresh(); }, 'red')))),
       btn('Add a passkey', async () => {
         const o = await api('auth', 'POST', base + '/options', {});
-        const c = await navigator.credentials.create({publicKey: {challenge: b64dec(o.challenge), rp: {name: 'Brightforth', id: o.rpId},
+        const c = await navigator.credentials.create({publicKey: {challenge: b64dec(o.challenge), rp: {name: 'BrightSist', id: o.rpId},
           user: {id: new TextEncoder().encode(o.userId), name: store.user.email, displayName: store.user.name},
           pubKeyCredParams: [{type: 'public-key', alg: -7}], authenticatorSelection: {residentKey: 'required', userVerification: 'required'}, attestation: 'none'}});
         await api('auth', 'POST', base, {id: b64enc(c.rawId), publicKey: b64enc(c.response.getPublicKey()), clientDataJSON: b64enc(c.response.clientDataJSON), name: 'Passkey added ' + new Date().toLocaleDateString()});
@@ -78,7 +78,7 @@ boot('auth', [
       const all = {};
       for (const s of ['auth', 'social', 'messenger', 'funding', 'wallet', 'ai']) all[s] = await api(s, 'GET', '/api/v1/privacy/export');
       try { all.hakikisha = await api('hakikisha', 'GET', '/api/v1/privacy/export'); } catch (err) { all.hakikisha = {unavailable: err.message}; }
-      const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], {type: 'application/json'})), download: 'brightforth-my-data.json'}); a.click();
+      const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], {type: 'application/json'})), download: 'brightsist-my-data.json'}); a.click();
     }), store.user.deleteAt
       ? btn('Keep my account', async () => { await api('auth', 'DELETE', '/api/v1/privacy/deletion'); store.user.deleteAt = null; refresh(); })
       : btn('Delete my account', async () => { await confirmed(x => api('auth', 'POST', '/api/v1/privacy/deletion', {}, x)); store.user = await api('auth', 'GET', '/api/v1/auth/me'); refresh(); }, 'red')))},
@@ -186,6 +186,6 @@ boot('auth', [
       trailing: h('div', {class: 'acts'}, ...[true, false].map(ok => btn(ok ? 'Approve' : 'Reject', async () => { await api('auth', 'POST', `/api/v1/admin/sponsors/${encodeURIComponent(u.id)}/decision`, {approve: ok}); refresh(); }, ok ? '' : 'red')))})), 'Search sponsor requests');
   }},
   {title: 'Storage', admin: true, sub: 'Where this service keeps its files. A folder on this machine, or a NAS that is mounted on it.', render: () => storagePanel('auth', '/api/v1/admin/storage-settings')},
-  {title: 'People', sub: 'Everyone on Brightforth. Type to filter, follow, and open a profile.', render: peoplePage},
+  {title: 'People', sub: 'Everyone on BrightSist. Type to filter, follow, and open a profile.', render: peoplePage},
   explorerTab('auth', ENDPOINTS),
 ]);

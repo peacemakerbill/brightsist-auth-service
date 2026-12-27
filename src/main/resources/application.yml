@@ -3,11 +3,11 @@ server:
 
 spring:
   application:
-    name: brightforth-auth-service
+    name: brightsist-auth-service
   config:
     import: "optional:file:.env[.properties]"
   mongodb:
-    uri: ${MONGODB_URI:mongodb://localhost:27017/brightforth_auth?replicaSet=rs0&directConnection=true}
+    uri: ${MONGODB_URI:mongodb://localhost:27017/brightsist_auth?replicaSet=rs0&directConnection=true}
   data:
     mongodb:
       auto-index-creation: true
@@ -34,12 +34,12 @@ kyc:
 
 storage:
   mode: ${STORAGE_MODE:LOCAL}
-  root: ${STORAGE_ROOT:${user.home}/MyProjects/file-storage/BrightForth}/auth
-  allowed-roots: ${STORAGE_ALLOWED_ROOTS:${STORAGE_ROOT:${user.home}/MyProjects/file-storage/BrightForth},${STORAGE_NETWORK_MOUNT_PATH:/mnt/brightforth}}
+  root: ${STORAGE_ROOT:${user.home}/MyProjects/file-storage/BrightSist}/auth
+  allowed-roots: ${STORAGE_ALLOWED_ROOTS:${STORAGE_ROOT:${user.home}/MyProjects/file-storage/BrightSist},${STORAGE_NETWORK_MOUNT_PATH:/mnt/brightsist}}
   network:
     protocol: ${STORAGE_NETWORK_PROTOCOL:SMB}
     mount-path: ${STORAGE_NETWORK_MOUNT_PATH:}
-    directory: ${STORAGE_NETWORK_DIRECTORY:BrightForth}/auth
+    directory: ${STORAGE_NETWORK_DIRECTORY:BrightSist}/auth
     require-mount: ${STORAGE_NETWORK_REQUIRE_MOUNT:true}
 
 admin:
@@ -51,7 +51,7 @@ mail:
   port: ${MAIL_PORT:587}
   username: ${MAIL_USERNAME:}
   password: ${MAIL_PASSWORD:}
-  from: ${MAIL_FROM:no-reply@brightforth.local}
+  from: ${MAIL_FROM:no-reply@brightsist.local}
   log-codes: ${MAIL_LOG_CODES:false}
 
 console:

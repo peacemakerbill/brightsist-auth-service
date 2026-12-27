@@ -79,7 +79,7 @@
     {
       "name": "app.web-url",
       "type": "java.lang.String",
-      "description": "Where the web app runs. The activation page sends people here when the Brightforth app is not on their device. Env: APP_WEB_URL.",
+      "description": "Where the web app runs. The activation page sends people here when the BrightSist app is not on their device. Env: APP_WEB_URL.",
       "defaultValue": "http://localhost:2000"
     },
     {
@@ -116,7 +116,7 @@
       "name": "mail.from",
       "type": "java.lang.String",
       "description": "From address of outgoing mail. Env: MAIL_FROM.",
-      "defaultValue": "no-reply@brightforth.local"
+      "defaultValue": "no-reply@brightsist.local"
     },
     {
       "name": "mail.log-codes",
