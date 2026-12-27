@@ -20,6 +20,9 @@
     },
     {
       "name": "mail"
+    },
+    {
+      "name": "places"
     }
   ],
   "properties": [
@@ -229,6 +232,18 @@
       "name": "STORAGE_NETWORK_PROTOCOL",
       "type": "java.lang.String",
       "description": "NETWORK mode: SMB, NFS and so on. Only used in the message shown when the share is missing. Env: STORAGE_NETWORK_PROTOCOL."
+    },
+    {
+      "name": "places.google-key",
+      "type": "java.lang.String",
+      "description": "Google Maps key for address suggestions. Empty uses OpenStreetMap. Env: GOOGLE_MAPS_API_KEY.",
+      "defaultValue": ""
+    },
+    {
+      "name": "places.osm-url",
+      "type": "java.lang.String",
+      "description": "Address search used without a Google key. Env: PLACES_OSM_URL.",
+      "defaultValue": "https://photon.komoot.io"
     }
   ]
 }
