@@ -6,6 +6,12 @@ services:
       - env/production.env
     environment:
       PORT: "9101"
+      STORAGE_ROOT: /data/files
+      KYC_KEYRING_FILE: /data/.kyc-keyring
+    volumes:
+      - files:/data
     expose:
       - "9101"
     restart: unless-stopped
+volumes:
+  files:
