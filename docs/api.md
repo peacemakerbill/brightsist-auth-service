@@ -281,7 +281,7 @@ How to read the tables:
 |---|---|---|---|---|
 | `POST` | `/api/v1/auth/social/finish` | public | Finish. | `verifier`, `ticket` |
 | `GET` | `/api/v1/auth/social/providers` | public | List. |  |
-| `GET` | `/api/v1/auth/social/{provider}/start` | public | Start. Query `challenge`. Query `returnTo` (optional). |  |
+| `GET` | `/api/v1/auth/social/{provider}/start` | public | Start. Query `challenge`. Query `returnTo`. |  |
 
 ## Sponsor applications
 

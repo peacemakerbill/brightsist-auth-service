@@ -1653,7 +1653,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/auth/social/{{provider}}/start?challenge={{challenge}}",
+              "raw": "{{baseUrl}}/api/v1/auth/social/{{provider}}/start?challenge={{challenge}}&returnTo=http://localhost:9101/console/",
               "host": [
                 "{{baseUrl}}"
               ],

@@ -37,13 +37,13 @@ import org.springframework.web.util.HtmlUtils;
 
 /**
  * Sign up and sign in with Google, Facebook or GitHub.
- * The app invents a secret verifier and sends only its hash to /start. After the provider is done, the app
- * gets a ticket (web, by redirect) or the person gets a code to type (mobile and desktop). /finish needs both.
+ * The app invents a secret verifier and sends only its hash to /start. After the provider is done, the browser is
+ * sent back with a one time ticket: to the web app, or to the app waiting on the same device. /finish needs both.
  */
 @RestController
 @RequestMapping("/api/v1/auth/social")
 public class SocialLoginController {
-    public record Finish(String verifier, String ticket, String code, Map<String, String> details) {}
+    public record Finish(String verifier, String ticket, Map<String, String> details) {}
 
     private static final String COLLECTION = "social_flows";
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -76,14 +76,13 @@ public class SocialLoginController {
 
     @GetMapping("/{provider}/start")
     public ResponseEntity<Void> start(@PathVariable String provider, @RequestParam String challenge,
-                                      @RequestParam(required = false) String returnTo) {
+                                      @RequestParam String returnTo) {
         if (!SocialProviders.ALL.contains(provider) || !available(provider)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "That sign-in option is not available");
         if (!challenge.matches("[a-f0-9]{64}")) throw bad("Invalid challenge");
-        if (returnTo != null && !allowedReturn(returnTo)) throw bad("That return address is not allowed");
+        if (!allowedReturn(returnTo)) throw bad("That return address is not allowed");
         String state = random();
         Document d = new Document("_id", state).append("provider", provider).append("challenge", challenge)
-                .append("expiresAt", Date.from(Instant.now().plusSeconds(600)));
-        if (returnTo != null) d.append("returnTo", returnTo);
+                .append("returnTo", returnTo).append("expiresAt", Date.from(Instant.now().plusSeconds(600)));
         mongo.insert(d, COLLECTION);
         return ResponseEntity.status(302).location(URI.create(providers.authorizeUrl(provider, state))).build();
     }
@@ -91,8 +90,10 @@ public class SocialLoginController {
     private boolean allowedReturn(String url) {
         try {
             URI u = URI.create(url);
-            return u.getQuery() == null && u.getFragment() == null
-                    && origins.checkOrigin(u.getScheme() + "://" + u.getRawAuthority()) != null;
+            if (u.getQuery() != null || u.getFragment() != null || u.getRawUserInfo() != null) return false;
+            // The installed app listens on the person's own device, on a port it picks, so nobody else can receive this.
+            if ("http".equals(u.getScheme()) && "127.0.0.1".equals(u.getHost()) && u.getPort() > 0 && "/social".equals(u.getPath())) return true;
+            return origins.checkOrigin(u.getScheme() + "://" + u.getRawAuthority()) != null;
         } catch (IllegalArgumentException e) {
             return false;
         }
@@ -113,26 +114,23 @@ public class SocialLoginController {
         }
         if (p.id() == null || p.email() == null) return failed(flow, "That account did not share an email address with us. Use another way to sign in.");
         String returnTo = flow.getString("returnTo");
-        String secret = returnTo == null ? String.format("%08d", RANDOM.nextInt(100_000_000)) : random();
+        String secret = random();
         mongo.updateFirst(Query.query(Criteria.where("_id").is(state)),
                 new Update().set("profileId", provider + ":" + p.id()).set("email", p.email().toLowerCase(Locale.ROOT))
                         .set("emailVerified", p.emailVerified()).set("firstName", p.firstName()).set("lastName", p.lastName())
                         .set("secret", hash(secret)).set("tries", 0), COLLECTION);
-        if (returnTo != null) return ResponseEntity.status(303).location(URI.create(returnTo + "?bf_ticket=" + secret)).build();
-        return page("<p>Type this code into BrightSist to finish signing in.</p><div class='code'>" + secret
-                + "</div><p class='note'>Only type it into an app you opened yourself. Never give it to anybody.</p>");
+        return ResponseEntity.status(303).location(URI.create(returnTo + "?bf_ticket=" + secret)).build();
     }
 
     @PostMapping("/finish")
     public Map<String, Object> finish(@RequestBody Finish req, HttpServletRequest http) {
-        String secret = req.ticket() != null ? req.ticket() : req.code();
-        if (req.verifier() == null || secret == null) throw bad("Start the sign-in again");
+        if (req.verifier() == null || req.ticket() == null) throw bad("Start the sign-in again");
         Document flow = mongo.findAndModify(Query.query(Criteria.where("challenge").is(hash(req.verifier()))
                         .and("profileId").exists(true).and("tries").lt(12).and("expiresAt").gt(new Date())),
                 new Update().inc("tries", 1), Document.class, COLLECTION);
         if (flow == null) throw bad("That sign-in has expired. Start again");
-        if (!MessageDigest.isEqual(hash(secret.trim()).getBytes(StandardCharsets.UTF_8), flow.getString("secret").getBytes(StandardCharsets.UTF_8))) {
-            throw bad("That code is wrong");
+        if (!MessageDigest.isEqual(hash(req.ticket()).getBytes(StandardCharsets.UTF_8), flow.getString("secret").getBytes(StandardCharsets.UTF_8))) {
+            throw bad("That sign-in could not be confirmed. Start again");
         }
         String link = flow.getString("profileId"), email = flow.getString("email");
         boolean verified = flow.getBoolean("emailVerified", false);
@@ -180,10 +178,9 @@ public class SocialLoginController {
         return accounts.session(u);
     }
 
-    /** Something went wrong after the provider answered: back to the app with the reason, or onto a page if there is no app to go back to. */
+    /** Something went wrong after the provider answered: back to the app with the reason. */
     private static ResponseEntity<String> failed(Document flow, String message) {
         String returnTo = flow.getString("returnTo");
-        if (returnTo == null) return notice(message);
         return ResponseEntity.status(303).location(URI.create(returnTo + "?bf_error=" + URLEncoder.encode(message, StandardCharsets.UTF_8))).build();
     }
 
@@ -197,7 +194,7 @@ public class SocialLoginController {
                         + "<style>body{margin:0;background:#F4F4F6;color:#101014;font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}"
                         + "header{background:#101014;border-bottom:3px solid #FF5A36;padding:16px 24px}header img{display:block;height:34px}"
                         + "main{max-width:440px;margin:48px auto;padding:32px;background:#fff;border:1px solid #E4E4E8;border-radius:14px;text-align:center}"
-                        + "p{margin:0 0 16px}.code{font-size:40px;letter-spacing:8px;font-weight:700;margin:20px 0}.note{color:#62626C;font-size:14px}</style>"
+                        + "p{margin:0 0 16px}</style>"
                         + "<header>" + (LOGO.isEmpty() ? "" : "<img src='" + LOGO + "' alt='BrightSist'>") + "</header><main>" + body + "</main></html>");
     }
 
